@@ -13,7 +13,7 @@ variable "state_table_name" {
 variable "lambda_function_name" {
   description = "Name of the Lambda function"
   type        = string
-  default     = "feed-release"
+  default     = "feed-release-invoke-workflow"
 }
 
 variable "schedule_expression" {
@@ -44,7 +44,7 @@ variable "tags" {
   description = "Tags to apply to all resources"
   type        = map(string)
   default = {
-    Project     = "feed-release"
+    Project     = "feed-release-invoke-workflow"
     Environment = "production"
     ManagedBy   = "terraform"
   }
@@ -53,7 +53,7 @@ variable "tags" {
 variable "resource_group_name" {
   description = "Name of the AWS Resource Group"
   type        = string
-  default     = "feed-release-resources"
+  default     = "feed-release-invoke-workflow-resources"
 }
 
 variable "create_comprehensive_resource_group" {

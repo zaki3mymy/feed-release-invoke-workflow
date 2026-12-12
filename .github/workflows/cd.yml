@@ -77,7 +77,7 @@ jobs:
     - name: Test Lambda deployment (dry run)
       run: |
         result=$(aws lambda invoke \
-          --function-name feed-release \
+          --function-name feed-release-invoke-workflow \
           --payload '{"dry_run": true}' \
           --cli-binary-format raw-in-base64-out \
           --query FunctionError --output text \

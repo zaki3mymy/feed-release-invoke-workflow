@@ -39,7 +39,7 @@ aws s3api put-bucket-encryption \
 
 ```hcl
 # Lambda設定
-lambda_function_name = "feed-release"
+lambda_function_name = "feed-release-invoke-workflow"
 
 # スケジュール設定（デフォルト：1時間ごと）
 schedule_expression = "rate(1 hour)"
@@ -48,7 +48,7 @@ schedule_expression = "rate(1 hour)"
 tags = {
   Environment = "production"
   ManagedBy   = "terraform"
-  Project     = "feed-release"
+  Project     = "feed-release-invoke-workflow"
 }
 ```
 
@@ -130,10 +130,10 @@ aws dynamodb scan --table-name prod-feed-release-invoke-workflow-state
 terraform output
 
 # Lambda関数の確認
-aws lambda get-function --function-name feed-release
+aws lambda get-function --function-name feed-release-invoke-workflow
 
 # EventBridgeルールの確認（ルールは1つ）
-aws events list-rules --name-prefix feed-release
+aws events list-rules --name-prefix feed-release-invoke-workflow
 ```
 
 ### 動作テスト
@@ -141,7 +141,7 @@ aws events list-rules --name-prefix feed-release
 ```bash
 # Lambda関数の dry run（設定の読み込み・フィードの取得・dispatch するかの判断までを行い、dispatch はしない）
 aws lambda invoke \
-  --function-name feed-release \
+  --function-name feed-release-invoke-workflow \
   --payload '{"dry_run": true}' --cli-binary-format raw-in-base64-out \
   response.json
 
@@ -149,14 +149,14 @@ aws lambda invoke \
 cat response.json
 
 # CloudWatchログの確認
-aws logs tail /aws/lambda/feed-release --follow
+aws logs tail /aws/lambda/feed-release-invoke-workflow --follow
 ```
 
 ### リソースグループでの管理
 
 ```bash
 # プロジェクトリソース一覧
-aws resource-groups list-group-resources --group-name feed-release-resources
+aws resource-groups list-group-resources --group-name feed-release-invoke-workflow-resources
 
 # AWS コンソールでの確認
 # https://console.aws.amazon.com/resource-groups/
@@ -168,11 +168,11 @@ aws resource-groups list-group-resources --group-name feed-release-resources
 
 ```bash
 # 最新のログを表示
-aws logs tail /aws/lambda/feed-release --follow
+aws logs tail /aws/lambda/feed-release-invoke-workflow --follow
 
 # エラーログのみフィルタリング
 aws logs filter-log-events \
-  --log-group-name /aws/lambda/feed-release \
+  --log-group-name /aws/lambda/feed-release-invoke-workflow \
   --filter-pattern "ERROR"
 ```
 
@@ -279,15 +279,15 @@ environment {
 | <a name="input_cloudwatch_log_retention_days"></a> [cloudwatch\_log\_retention\_days](#input\_cloudwatch\_log\_retention\_days) | CloudWatch log retention period in days | `number` | `14` | no |
 | <a name="input_config_bucket_name"></a> [config\_bucket\_name](#input\_config\_bucket\_name) | Name of the S3 bucket that holds the repositories config | `string` | `"prod-feed-release-invoke-workflow"` | no |
 | <a name="input_create_comprehensive_resource_group"></a> [create\_comprehensive\_resource\_group](#input\_create\_comprehensive\_resource\_group) | Whether to create a comprehensive resource group that includes all AWS resources | `bool` | `false` | no |
-| <a name="input_lambda_function_name"></a> [lambda\_function\_name](#input\_lambda\_function\_name) | Name of the Lambda function | `string` | `"feed-release"` | no |
+| <a name="input_lambda_function_name"></a> [lambda\_function\_name](#input\_lambda\_function\_name) | Name of the Lambda function | `string` | `"feed-release-invoke-workflow"` | no |
 | <a name="input_lambda_memory_size"></a> [lambda\_memory\_size](#input\_lambda\_memory\_size) | Lambda function memory size in MB | `number` | `128` | no |
 | <a name="input_lambda_timeout"></a> [lambda\_timeout](#input\_lambda\_timeout) | Lambda function timeout in seconds | `number` | `60` | no |
 | <a name="input_output_zip_path"></a> [output\_zip\_path](#input\_output\_zip\_path) | Path where the Lambda deployment zip file will be created | `string` | `"../../../dist/lambda_function.zip"` | no |
-| <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Name of the AWS Resource Group | `string` | `"feed-release-resources"` | no |
+| <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Name of the AWS Resource Group | `string` | `"feed-release-invoke-workflow-resources"` | no |
 | <a name="input_schedule_expression"></a> [schedule\_expression](#input\_schedule\_expression) | EventBridge schedule expression for checking releases | `string` | `"rate(1 hour)"` | no |
 | <a name="input_source_dir"></a> [source\_dir](#input\_source\_dir) | Path to the source directory containing Lambda function code | `string` | `"../../../src/feed_release"` | no |
 | <a name="input_state_table_name"></a> [state\_table\_name](#input\_state\_table\_name) | Name of the DynamoDB table that records the last dispatched release for each entry | `string` | `"prod-feed-release-invoke-workflow-state"` | no |
-| <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to all resources | `map(string)` | <pre>{<br/>  "Environment": "production",<br/>  "ManagedBy": "terraform",<br/>  "Project": "feed-release"<br/>}</pre> | no |
+| <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to all resources | `map(string)` | <pre>{<br/>  "Environment": "production",<br/>  "ManagedBy": "terraform",<br/>  "Project": "feed-release-invoke-workflow"<br/>}</pre> | no |
 
 ## Outputs
 
