@@ -30,7 +30,7 @@ module "feed_release" {
   state_table_name = "prod-feed-release-invoke-workflow-state"
 
   # オプション変数
-  lambda_function_name = "feed-release"
+  lambda_function_name = "feed-release-invoke-workflow"
   schedule_expression  = "rate(1 hour)"
   lambda_timeout       = 60
   lambda_memory_size   = 128
@@ -38,7 +38,7 @@ module "feed_release" {
   tags = {
     Environment = "production"
     ManagedBy   = "terraform"
-    Project     = "feed-release"
+    Project     = "feed-release-invoke-workflow"
   }
 }
 ```
@@ -138,15 +138,15 @@ No modules.
 | <a name="input_config_object_key"></a> [config\_object\_key](#input\_config\_object\_key) | Key of the repositories config (JSON) in the S3 bucket | `string` | `"repositories.json"` | no |
 | <a name="input_create_comprehensive_resource_group"></a> [create\_comprehensive\_resource\_group](#input\_create\_comprehensive\_resource\_group) | Whether to create a comprehensive resource group that includes all AWS resources | `bool` | `false` | no |
 | <a name="input_github_token_parameter_name"></a> [github\_token\_parameter\_name](#input\_github\_token\_parameter\_name) | Name of the SSM parameter (SecureString) holding the GitHub API token for triggering workflow dispatch | `string` | `"/app/feed-release-invoke-workflow/gh-token-for-dispatch"` | no |
-| <a name="input_lambda_function_name"></a> [lambda\_function\_name](#input\_lambda\_function\_name) | Name of the Lambda function | `string` | `"feed-release"` | no |
+| <a name="input_lambda_function_name"></a> [lambda\_function\_name](#input\_lambda\_function\_name) | Name of the Lambda function | `string` | `"feed-release-invoke-workflow"` | no |
 | <a name="input_lambda_memory_size"></a> [lambda\_memory\_size](#input\_lambda\_memory\_size) | Lambda function memory size in MB | `number` | `128` | no |
 | <a name="input_lambda_source_code_hash"></a> [lambda\_source\_code\_hash](#input\_lambda\_source\_code\_hash) | Base64 encoded hash of the Lambda zip file | `string` | n/a | yes |
 | <a name="input_lambda_timeout"></a> [lambda\_timeout](#input\_lambda\_timeout) | Lambda function timeout in seconds | `number` | `60` | no |
 | <a name="input_lambda_zip_path"></a> [lambda\_zip\_path](#input\_lambda\_zip\_path) | Path to the Lambda deployment zip file | `string` | n/a | yes |
-| <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Name of the AWS Resource Group | `string` | `"feed-release-resources"` | no |
+| <a name="input_resource_group_name"></a> [resource\_group\_name](#input\_resource\_group\_name) | Name of the AWS Resource Group | `string` | `"feed-release-invoke-workflow-resources"` | no |
 | <a name="input_schedule_expression"></a> [schedule\_expression](#input\_schedule\_expression) | EventBridge schedule expression for checking releases | `string` | `"rate(1 hour)"` | no |
 | <a name="input_state_table_name"></a> [state\_table\_name](#input\_state\_table\_name) | Name of the DynamoDB table that records the last dispatched release for each entry | `string` | `"prod-feed-release-invoke-workflow-state"` | no |
-| <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to all resources | `map(string)` | <pre>{<br/>  "ManagedBy": "terraform",<br/>  "Project": "feed-release"<br/>}</pre> | no |
+| <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to all resources | `map(string)` | <pre>{<br/>  "ManagedBy": "terraform",<br/>  "Project": "feed-release-invoke-workflow"<br/>}</pre> | no |
 
 ## Outputs
 
@@ -182,10 +182,10 @@ No modules.
 
 ```bash
 # リアルタイムログ監視
-aws logs tail /aws/lambda/feed-release --follow
+aws logs tail /aws/lambda/feed-release-invoke-workflow --follow
 
 # 特定時間範囲のログ確認
-aws logs filter-log-events --log-group-name /aws/lambda/feed-release \
+aws logs filter-log-events --log-group-name /aws/lambda/feed-release-invoke-workflow \
   --start-time 1640995200000 --end-time 1640998800000
 ```
 
@@ -193,7 +193,7 @@ aws logs filter-log-events --log-group-name /aws/lambda/feed-release \
 
 ```bash
 # dry run（設定の読み込み・フィードの取得・dispatch するかの判断までを行い、dispatch はしない）
-aws lambda invoke --function-name feed-release \
+aws lambda invoke --function-name feed-release-invoke-workflow \
   --payload '{"dry_run": true}' --cli-binary-format raw-in-base64-out \
   response.json
 
@@ -205,7 +205,7 @@ cat response.json
 
 ```bash
 # プロジェクトリソース一覧
-aws resource-groups list-group-resources --group-name feed-release-resources
+aws resource-groups list-group-resources --group-name feed-release-invoke-workflow-resources
 ```
 
 ## 開発とテスト

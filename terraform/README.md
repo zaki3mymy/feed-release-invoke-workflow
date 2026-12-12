@@ -64,12 +64,12 @@ terraform-docs markdown table --indent 2 --output-mode inject --output-file READ
 
 ### 作成されるリソースグループ
 
-1. **メインリソースグループ** (`feed-release-resources`)
+1. **メインリソースグループ** (`feed-release-invoke-workflow-resources`)
    - Lambda、EventBridge、CloudWatch Logsを含む
    - プロジェクトタグでフィルタリング
    - 注意: IAMロールはResource Groupsでサポートされていないため除外
 
-2. **包括的リソースグループ** (`feed-release-resources-all`) - オプション
+2. **包括的リソースグループ** (`feed-release-invoke-workflow-resources-all`) - オプション
    - プロジェクトに関連する全てのAWSリソースを含む
    - `create_comprehensive_resource_group = true` で有効化
 
@@ -87,10 +87,10 @@ terraform-docs markdown table --indent 2 --output-mode inject --output-file READ
 aws resource-groups list-groups
 
 # 特定グループの詳細確認
-aws resource-groups get-group --group-name feed-release-resources
+aws resource-groups get-group --group-name feed-release-invoke-workflow-resources
 
 # グループ内のリソース一覧
-aws resource-groups list-group-resources --group-name feed-release-resources
+aws resource-groups list-group-resources --group-name feed-release-invoke-workflow-resources
 
 # AWS コンソールでの確認
 # https://console.aws.amazon.com/resource-groups/
@@ -103,7 +103,7 @@ aws resource-groups list-group-resources --group-name feed-release-resources
 CloudWatch Logsでエラーを確認：
 
 ```bash
-aws logs tail /aws/lambda/feed-release --follow
+aws logs tail /aws/lambda/feed-release-invoke-workflow --follow
 ```
 
 ### 権限エラー
@@ -111,7 +111,7 @@ aws logs tail /aws/lambda/feed-release --follow
 IAMロールの権限を確認し、必要に応じて追加：
 
 ```bash
-aws iam get-role --role-name feed-release-role
+aws iam get-role --role-name feed-release-invoke-workflow-role
 ```
 
 ### リソースグループが空の場合
@@ -120,7 +120,7 @@ aws iam get-role --role-name feed-release-role
 
 ```bash
 # リソースのタグ確認
-aws lambda get-function --function-name feed-release --query 'Tags'
+aws lambda get-function --function-name feed-release-invoke-workflow --query 'Tags'
 ```
 
 ## リソース削除
