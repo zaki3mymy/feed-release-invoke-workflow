@@ -13,6 +13,10 @@ terraform {
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
+locals {
+  permissions_boundary_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/feed-release-invoke-workflow-boundary"
+}
+
 # CloudWatch Log Group for Lambda
 resource "aws_cloudwatch_log_group" "lambda_log_group" {
   name              = "/aws/lambda/${var.lambda_function_name}"
@@ -144,6 +148,9 @@ resource "aws_dynamodb_table" "state" {
 # IAM role for Lambda function
 resource "aws_iam_role" "lambda_role" {
   name = "${var.lambda_function_name}-role"
+
+  # 権限の上限。上限のポリシーはこのリポジトリの外で管理する
+  permissions_boundary = local.permissions_boundary_arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
