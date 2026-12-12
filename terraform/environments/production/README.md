@@ -60,7 +60,7 @@ cd terraform/environments/production
 # Terraform初期化
 terraform init \
   -backend-config="bucket=your-terraform-state-bucket" \
-  -backend-config="key=feed-release/production.tfstate" \
+  -backend-config="key=feed-release-invoke-workflow/terraform.tfstate" \
   -backend-config="region=ap-northeast-1"
 
 # プラン確認

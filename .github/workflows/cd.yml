@@ -64,7 +64,7 @@ jobs:
         cd terraform/environments/production
         terraform init -no-color \
           -backend-config="bucket=${{ secrets.TERRAFORM_STATE_BUCKET }}" \
-          -backend-config="key=feed-release/terraform.tfstate" \
+          -backend-config="key=feed-release-invoke-workflow/terraform.tfstate" \
           -backend-config="region=${{ env.AWS_REGION }}"
 
     - name: Terraform Apply
