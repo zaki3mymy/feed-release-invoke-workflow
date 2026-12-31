@@ -9,7 +9,6 @@ terraform {
   }
 }
 
-# Data sources
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
@@ -17,7 +16,6 @@ locals {
   permissions_boundary_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/feed-release-invoke-workflow-boundary"
 }
 
-# CloudWatch Log Group for Lambda
 resource "aws_cloudwatch_log_group" "lambda_log_group" {
   name              = "/aws/lambda/${var.lambda_function_name}"
   retention_in_days = var.cloudwatch_log_retention_days
@@ -25,7 +23,6 @@ resource "aws_cloudwatch_log_group" "lambda_log_group" {
   tags = var.tags
 }
 
-# Lambda function
 resource "aws_lambda_function" "feed_release" {
   filename      = var.lambda_zip_path
   function_name = var.lambda_function_name
@@ -57,7 +54,6 @@ resource "aws_lambda_function" "feed_release" {
   tags = var.tags
 }
 
-# EventBridge rule that invokes the Lambda function on a schedule
 # 監視するリポジトリは Lambda が S3 の設定から読むので、ルールは 1 つにまとめる
 resource "aws_cloudwatch_event_rule" "schedule" {
   name                = "${var.lambda_function_name}-schedule"
@@ -73,7 +69,6 @@ resource "aws_cloudwatch_event_target" "lambda_target" {
   arn       = aws_lambda_function.feed_release.arn
 }
 
-# Lambda permissions for EventBridge to invoke
 resource "aws_lambda_permission" "allow_eventbridge" {
   statement_id  = "AllowExecutionFromEventBridge"
   action        = "lambda:InvokeFunction"
@@ -82,7 +77,6 @@ resource "aws_lambda_permission" "allow_eventbridge" {
   source_arn    = aws_cloudwatch_event_rule.schedule.arn
 }
 
-# S3 bucket for the repositories config (repositories.json)
 # 監視するリポジトリの設定を置く。バージョニングを有効にして、前の設定に戻せるようにする
 resource "aws_s3_bucket" "config" {
   bucket = var.config_bucket_name
@@ -128,7 +122,6 @@ resource "aws_s3_bucket_public_access_block" "config" {
   restrict_public_buckets = true
 }
 
-# DynamoDB table for the dispatch state
 # エントリーごとに、最後に dispatch できたリリースの ID を記録する（キーはエントリーの name）。
 # 時間ではなくこの記録と比べて判定するので、dispatch に失敗したエントリーは次の実行でやり直される。
 # 設定（repositories.json）とは別に置く（CLI が ETag を条件に設定を書き込むときと衝突させない）
@@ -145,7 +138,6 @@ resource "aws_dynamodb_table" "state" {
   tags = var.tags
 }
 
-# IAM role for Lambda function
 resource "aws_iam_role" "lambda_role" {
   name = "${var.lambda_function_name}-role"
 
@@ -168,13 +160,11 @@ resource "aws_iam_role" "lambda_role" {
   tags = var.tags
 }
 
-# IAM policy for Lambda basic execution
 resource "aws_iam_role_policy_attachment" "lambda_basic_execution" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
   role       = aws_iam_role.lambda_role.name
 }
 
-# Custom IAM policy for Lambda function
 resource "aws_iam_role_policy" "lambda_policy" {
   name = "${var.lambda_function_name}-policy"
   role = aws_iam_role.lambda_role.id
@@ -213,7 +203,6 @@ resource "aws_iam_role_policy" "lambda_policy" {
   })
 }
 
-# Resource Groups
 resource "aws_resourcegroups_group" "feed_release" {
   name = var.resource_group_name
 
@@ -238,7 +227,6 @@ resource "aws_resourcegroups_group" "feed_release" {
   tags = var.tags
 }
 
-# Comprehensive resource group (optional)
 resource "aws_resourcegroups_group" "feed_release_all" {
   count = var.create_comprehensive_resource_group ? 1 : 0
   name  = "${var.resource_group_name}-all"

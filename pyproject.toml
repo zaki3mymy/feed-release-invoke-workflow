@@ -38,7 +38,6 @@ dev = [
     "ty>=0.0.8",
 ]
 
-# linter / formatter
 [tool.ruff]
 line-length = 100
 indent-width = 4
@@ -62,12 +61,10 @@ indent-style = "space"
 [tool.ruff.lint.isort]
 known-first-party = []
 
-# type-checker
 [tool.ty.src]
 include = ["src", "tests"]
 exclude = []
 
-# test
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
