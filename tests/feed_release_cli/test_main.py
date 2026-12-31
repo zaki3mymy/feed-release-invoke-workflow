@@ -112,9 +112,6 @@ class _Capture:
         return json.loads(self.bodies[-1])
 
 
-# list
-
-
 def test_listで設定を一覧すること(
     s3: tuple[ConfigStore, Stubber],
     capsys: pytest.CaptureFixture[str],
@@ -163,9 +160,6 @@ def test_listで設定が壊れているときはエラーになること(
     assert run(["list"], store) == 1
 
     assert message in capsys.readouterr().err
-
-
-# add
 
 
 def test_addでETagを条件にエントリーを足すこと(
@@ -255,9 +249,6 @@ def test_addで読んだあとに書き換えられていたらエラーにな�
     assert run([*argv, "--event", "ruff-release"], store) == 1
 
     assert "もう一度実行してください" in capsys.readouterr().err
-
-
-# remove
 
 
 def test_removeでETagを条件にエントリーを消すこと(
